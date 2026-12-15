@@ -2,7 +2,7 @@
   "1": {
     "class_type": "UNETLoader",
     "inputs": {
-      "unet_name": "qwen_image_2.1_int8_convrot.safetensors",
+      "unet_name": "qwen_image_edit_2509_fp8_e4m3fn.safetensors",
       "weight_dtype": "default"
     }
   },
@@ -12,6 +12,16 @@
       "device": "auto",
       "dtype": "default",
       "model": [
+        "30",
+        0
+      ]
+    }
+  },
+  "30": {
+    "class_type": "ModelSamplingAuraFlow",
+    "inputs": {
+      "shift": 3.0,
+      "model": [
         "1",
         0
       ]
@@ -20,7 +30,7 @@
   "3": {
     "class_type": "CLIPLoader",
     "inputs": {
-      "clip_name": "qwen3vl_8b_int8_convrot.safetensors",
+      "clip_name": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
       "type": "qwen_image",
       "device": "default"
     }
@@ -28,7 +38,7 @@
   "4": {
     "class_type": "VAELoader",
     "inputs": {
-      "vae_name": "qwen_image_2.1_vae_bf16.safetensors"
+      "vae_name": "qwen_image_vae.safetensors"
     }
   },
   "6": {
