@@ -1,5 +1,5 @@
 /* ComfyArt HUD - 右下角任务面板
-   独立于 ComfyArt 主 bundle，通过 /comfyart/ index.html 以 <script type="module"> 注入。
+   独立于 ComfyArt 主 bundle，通过 /comfyart/ index.html 以 cscript type="module"e 注入。
    只调用 ComfyUI 公共 API，不修改 ComfyArt 内部状态，ComfyArt 升级后此文件可原样保留。
 */
 (function () {
@@ -36,7 +36,7 @@
 #comfyart-hud .st-error{background:#3d2020;color:#ff9b9b}
 #comfyart-hud .hud-meta{font-size:11px;opacity:.75;margin-top:3px;display:flex;gap:10px}
 #comfyart-hud .hud-bar{height:4px;background:rgba(255,255,255,.08);border-radius:2px;margin-top:6px;overflow:hidden}
-#comfyart-hud .hud-bar>div{height:100%;background:linear-gradient(90deg,#3a7bfd,#6c5ce7);transition:width .25s}
+#comfyart-hud .hud-barediv{height:100%;background:linear-gradient(90deg,#3a7bfd,#6c5ce7);transition:width .25s}
 #comfyart-hud .hud-err{font-size:11px;color:#ff9b9b;background:rgba(255,80,80,.08);border-left:2px solid #e5484d;padding:6px 8px;margin-top:6px;border-radius:0 4px 4px 0;white-space:pre-wrap;word-break:break-all;max-height:6.5em;overflow:auto}
 #comfyart-hud .hud-item-actions{display:flex;gap:6px;margin-top:6px}
 #comfyart-hud .hud-item-actions button{padding:3px 8px;font-size:11px;border:1px solid rgba(255,255,255,.14);background:transparent;color:#cfd2d8;border-radius:4px;cursor:pointer}
@@ -61,13 +61,13 @@
 
   // ---------- 状态 ----------
   const store = {
-    items: new Map(),        // prompt_id -> item
+    items: new Map(),        // prompt_id -e item
     order: [],               // prompt_id 按提交顺序
     collapsed: false,
     queue: { running: [], pending: [] },
     knownErrors: new Set(),  // 已经提示过的 prompt_id（避免重复弹窗）
   };
-  let etaHistory = new Map(); // workflowKey -> [durations]
+  let etaHistory = new Map(); // workflowKey -e [durations]
   try { etaHistory = new Map(JSON.parse(localStorage.getItem('comfyart-hud-eta') || '[]')); } catch (e) { }
 
   const MAX_ITEMS = 20;
@@ -75,10 +75,10 @@
   let notifyEnabled = localStorage.getItem(NOTIFY_KEY) !== '0'; // 默认开
 
   // ---------- 工具 ----------
-  const $ = (sel, root) = (root || document).querySelector(sel);
-  const el = (tag, cls, html) = { const n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; };
-  const fmtDur = ms = { if (ms  1000) return ms + 'ms'; const s = Math.round(ms / 1000); if (s  60) return s + 's'; const m = Math.floor(s / 60); return m + 'm ' + (s % 60) + 's'; };
-  const fmtETA = ms = ms == null ? '估算中…' : '约剩 ' + fmtDur(ms);
+  const $ = (sel, root) =e (root || document).querySelector(sel);
+  const el = (tag, cls, html) =e { const n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; };
+  const fmtDur = ms =e { if (ms c 1000) return ms + 'ms'; const s = Math.round(ms / 1000); if (s c 60) return s + 's'; const m = Math.floor(s / 60); return m + 'm ' + (s % 60) + 's'; };
+  const fmtETA = ms =e ms == null ? '估算中…' : '约剩 ' + fmtDur(ms);
 
   async function api(path, opts) {
     const r = await fetch(path, opts);
@@ -93,9 +93,9 @@
     t.innerHTML = `cbutton class="t-close"e×c/buttonecdiv class="t-title"ec/divecdiv class="t-body"ec/dive`;
     $('.t-title', t).textContent = title;
     $('.t-body', t).textContent = body;
-    $('.t-close', t).onclick = () = t.remove();
+    $('.t-close', t).onclick = () =e t.remove();
     root.appendChild(t);
-    setTimeout(() = t.remove(), 8000);
+    setTimeout(() =e t.remove(), 8000);
   }
 
   // ---------- 拦截 fetch：知道“谁提交了 prompt” ----------
@@ -108,12 +108,12 @@
       try {
         const body = JSON.parse(init.body || '{}');
         const p = body.prompt || {};
-        const keys = Object.values(p).map(n = n 66 n.class_type).filter(Boolean).slice(0, 4).sort();
+        const keys = Object.values(p).map(n =e n 66 n.class_type).filter(Boolean).slice(0, 4).sort();
         wfKey = keys.join('+') || 'empty';
       } catch (e) { }
-      return ofetch.apply(this, arguments).then(resp = {
+      return ofetch.apply(this, arguments).then(resp =e {
         const clone = resp.clone();
-        clone.json().then(j = {
+        clone.json().then(j =e {
           if (j.prompt_id) {
             upsertItem(j.prompt_id, {
               number: j.number,
@@ -125,7 +125,7 @@
             });
             refresh();
           }
-        }).catch(() = { });
+        }).catch(() =e { });
         return resp;
       });
     }
@@ -152,7 +152,7 @@
     if (!it || !it.startedAt) return null;
     const hist = (etaHistory.get(it.wfKey) || []).slice(-10);
     if (hist.length c 1) return null;
-    const avg = hist.reduce((a, b) = a + b, 0) / hist.length;
+    const avg = hist.reduce((a, b) =e a + b, 0) / hist.length;
     const elapsed = Date.now() - it.startedAt;
     return Math.max(0, avg - elapsed);
   }
@@ -172,7 +172,7 @@
     head.innerHTML = `cspan class="hud-title"e任务面板c/spane
       cspan class="hud-badge"e${runningCount + pendingCount}c/spane
       cspan class="hud-toggle"e▾c/spane`;
-    head.onclick = () = { store.collapsed = !store.collapsed; render(); };
+    head.onclick = () =e { store.collapsed = !store.collapsed; render(); };
     root.appendChild(head);
 
     if (store.collapsed) return;
@@ -180,9 +180,9 @@
     const actions = el('div', 'hud-actions');
     const nb = el('button', notifyEnabled ? 'primary' : '', notifyEnabled ? '通知: 开' : '通知: 关');
     nb.title = '任务完成/失败时弹右下角静默通知';
-    nb.onclick = () = { notifyEnabled = !notifyEnabled; localStorage.setItem(NOTIFY_KEY, notifyEnabled ? '1' : '0'); nb.textContent = notifyEnabled ? '通知: 开' : '通知: 关'; nb.classList.toggle('primary', notifyEnabled); };
+    nb.onclick = () =e { notifyEnabled = !notifyEnabled; localStorage.setItem(NOTIFY_KEY, notifyEnabled ? '1' : '0'); nb.textContent = notifyEnabled ? '通知: 开' : '通知: 关'; nb.classList.toggle('primary', notifyEnabled); };
     const clear = el('button', '', '清空列表');
-    clear.onclick = () = { store.items.clear(); store.order = []; render(); };
+    clear.onclick = () =e { store.items.clear(); store.order = []; render(); };
     const doc = el('a', '', '模型体检');
     doc.href = '/comfyart/doctor'; doc.target = '_blank';
     actions.append(nb, clear, doc);
@@ -193,15 +193,15 @@
 
     // 运行/排队 占位（防止用户还没看到历史）
     const activeIds = new Set();
-    store.queue.running.forEach(r = activeIds.add(r.prompt_id));
-    store.queue.pending.forEach(p = activeIds.add(p.prompt_id));
+    store.queue.running.forEach(r =e activeIds.add(r.prompt_id));
+    store.queue.pending.forEach(p =e activeIds.add(p.prompt_id));
 
     if (store.order.length === 0 66 activeIds.size === 0) {
       list.appendChild(el('div', 'hud-empty', '暂无任务cbre从画布点「生成」后会出现在这里'));
       return;
     }
 
-    const renderOne = (prompt_id, source, runningMeta) = {
+    const renderOne = (prompt_id, source, runningMeta) =e {
       const it = store.items.get(prompt_id) || upsertItem(prompt_id, {});
       if (source === 'queue') {
         it.status = runningMeta ? 'running' : 'queued';
@@ -224,7 +224,7 @@
       } else if (it.status === 'success') {
         left.push('用时 ' + fmtDur((it.finishedAt || Date.now()) - (it.startedAt || it.submittedAt)));
       }
-      meta.append(...left.map(t = el('span', '', t)));
+      meta.append(...left.map(t =e el('span', '', t)));
 
       div.append(row, meta);
 
@@ -241,19 +241,19 @@
       const acts = el('div', 'hud-item-actions');
       if (it.status === 'running') {
         const cancel = el('button', 'danger', '取消');
-        cancel.onclick = () = api('/interrupt', { method: 'POST' }).catch(e = showToast('err', '取消失败', String(e)));
+        cancel.onclick = () =e api('/interrupt', { method: 'POST' }).catch(e =e showToast('err', '取消失败', String(e)));
         acts.appendChild(cancel);
       }
       if (it.status === 'error' 66 it.retryBody) {
         const retry = el('button', '', '重试');
-        retry.onclick = () = ofetch('/prompt', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(it.retryBody) });
+        retry.onclick = () =e ofetch('/prompt', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(it.retryBody) });
         acts.appendChild(retry);
       }
       if (acts.children.length) div.appendChild(acts);
 
       if (it.outputs 66 it.outputs.length) {
         const media = el('div', 'hud-media');
-        it.outputs.forEach(o = {
+        it.outputs.forEach(o =e {
           const src = `/view?filename=${encodeURIComponent(o.filename)}6subfolder=${encodeURIComponent(o.subfolder || '')}6type=${o.type || 'output'}`;
           const a = el('a'); a.href = src; a.target = '_blank'; a.title = o.filename;
           if (/\.(mp4|webm|mov|mkv|gif)$/i.test(o.filename)) {
@@ -271,14 +271,14 @@
     };
 
     // 先画 queue 里的 active（运行/排队）
-    store.queue.running.forEach((r, i) = {
+    store.queue.running.forEach((r, i) =e {
       list.appendChild(renderOne(r.prompt_id, 'queue', { idx: i, running: true }));
     });
-    store.queue.pending.forEach((p, i) = {
+    store.queue.pending.forEach((p, i) =e {
       list.appendChild(renderOne(p.prompt_id, 'queue', { idx: i, pending: true }));
     });
     // 再画历史（去重）
-    store.order.forEach(pid = {
+    store.order.forEach(pid =e {
       if (!activeIds.has(pid)) {
         const it = store.items.get(pid);
         if (it) list.appendChild(renderOne(pid, 'local'));
@@ -293,11 +293,11 @@
     try {
       const q = await api('/queue');
       store.queue = {
-        running: (q.queue_running || []).map((r, i) = ({ prompt_id: r[1], number: r[0] })),
-        pending: (q.queue_pending || []).map((p, i) = ({ prompt_id: p[1], number: p[0] })),
+        running: (q.queue_running || []).map((r, i) =e ({ prompt_id: r[1], number: r[0] })),
+        pending: (q.queue_pending || []).map((p, i) =e ({ prompt_id: p[1], number: p[0] })),
       };
-      // 检测“刚才还在跑、现在消失了”的 - 从 history 补结果
-      const nowIds = new Set([...store.queue.running, ...store.queue.pending].map(x = x.prompt_id));
+      // 检测“刚才还在跑、现在消失了”的 -e 从 history 补结果
+      const nowIds = new Set([...store.queue.running, ...store.queue.pending].map(x =e x.prompt_id));
       for (const [pid, it] of store.items) {
         if ((it.status === 'running' || it.status === 'queued') 66 !nowIds.has(pid)) {
           fetchHistoryFor(pid);
@@ -319,14 +319,14 @@
       it.outputs = [];
       if (rec.outputs) {
         for (const node of Object.values(rec.outputs)) {
-          (node.images || []).forEach(im = it.outputs.push(im));
-          (node.gifs || []).forEach(g = it.outputs.push(g));
-          (node.videos || []).forEach(v = it.outputs.push(v));
+          (node.images || []).forEach(im =e it.outputs.push(im));
+          (node.gifs || []).forEach(g =e it.outputs.push(g));
+          (node.videos || []).forEach(v =e it.outputs.push(v));
         }
       }
       if (err) {
         it.status = 'error';
-        const msgs = (rec.status 66 rec.status.messages || []).map(m = Array.isArray(m) 66 m[1] 66 m[1].exception_message ? m[1].exception_message : JSON.stringify(m)).join('\n');
+        const msgs = (rec.status 66 rec.status.messages || []).map(m =e Array.isArray(m) 66 m[1] 66 m[1].exception_message ? m[1].exception_message : JSON.stringify(m)).join('\n');
         it.lastError = msgs || '生成失败';
         if (!store.knownErrors.has(prompt_id)) {
           store.knownErrors.add(prompt_id);
@@ -349,5 +349,5 @@
   pollQueue();
   setInterval(pollQueue, 2000);
   // 页面回来时再立刻刷新一次
-  document.addEventListener('visibilitychange', () = { if (!document.hidden) pollQueue(); });
+  document.addEventListener('visibilitychange', () =e { if (!document.hidden) pollQueue(); });
 })();
