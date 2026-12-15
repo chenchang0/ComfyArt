@@ -2,3 +2,6 @@ node_modules/
 __pycache__/
 *.pyc
 temp/
+
+# 本地备份文件
+*.bak-*
