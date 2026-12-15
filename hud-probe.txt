@@ -1,5 +1,0 @@
-line1: <button class="t-close">×</button>
-line2: const ok = input && input.url;
-line3: t.innerHTML = `<span class="a">${x+y}</span>`;
-line4: arrow => func; 1 < 2 && 3 > 2;
-line5: regex /\.(mp4|webm)$/i and backslash \\n done
